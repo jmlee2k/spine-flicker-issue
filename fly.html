@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+  <head>
+	<meta charset="UTF-8" />
+	<title>spine-pixi-test</title>
+	<script src="https://cdn.jsdelivr.net/npm/pixi.js@7.4.0/dist/pixi.min.js"></script>
+	<!--script src="https://unpkg.com/@esotericsoftware/spine-pixi-v7@4.2.96/dist/iife/spine-pixi-v7.js"></script-->
+	<script src="https://unpkg.com/@esotericsoftware/spine-pixi-v7@4.2.103/dist/iife/spine-pixi-v7.js"></script>
+  </head>
+
+  <body>
+	<script>
+	  (async function () {
+		var app = new PIXI.Application({width: 800, height: 600, backgroundColor: 0x555555});
+		document.body.appendChild(app.view);
+
+		PIXI.Assets.add("skel", "./square/out/square.skel");
+		PIXI.Assets.add("atl", "./square/out/square.atlas");
+		await PIXI.Assets.load(["skel", "atl"]);
+
+		const obj = app.stage.addChild(spine.Spine.from({skeleton: "skel", atlas: "atl"}));
+		obj.position.set(500,500);
+		obj.renderable = false;
+
+		let canClick = true;
+		const listener = {complete:()=>{
+			canClick = true;
+			obj.renderable = false;
+		}};
+
+		document.addEventListener("click",()=>{
+			if (!canClick)
+				return;
+			canClick = false;
+
+			obj.state.setAnimation(0,"fly-in").listener = listener;
+			
+			//❌ simply setting renderable to true will show the setup pose for ~1 frame
+			obj.renderable = true;
+
+			//✅ hack 1
+			//requestAnimationFrame(()=>obj.renderable = true);
+
+			//✅ hack 2
+			//obj.renderable = true;
+			//obj.update(0);
+		});
+	  })();
+	</script>
+  </body>
+</html>
