@@ -1,0 +1,6 @@
+square.png
+size:128,128
+filter:Linear,Linear
+pma:true
+square
+bounds:4,4,64,64
